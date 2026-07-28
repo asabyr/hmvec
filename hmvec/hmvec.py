@@ -74,7 +74,7 @@ def duffy_concentration(m,z,A=None,alpha=None,beta=None,h=None):
     
 class HaloModel(Cosmology):
     def __init__(self,zs,ks,ms=None,params={},mass_function="tinker",
-                 halofit=None,mdef='vir',nfw_numeric=False,skip_nfw=False,accuracy='medium',engine='camb', int_func=scipy.integrate.simpson):
+                 halofit=None,mdef='vir',nfw_numeric=False,skip_nfw=False,accuracy='medium',engine='camb', int_func=scipy.integrate.simpson, save_fourier_prof=True):
         self.zs = np.asarray(zs)
         self.ks = ks
         self.int_func=int_func
@@ -83,6 +83,7 @@ class HaloModel(Cosmology):
         self.mdef = mdef
         self.mode = mass_function
         self.hods = {}
+        self.save_fourier_prof=save_fourier_prof
 
         # Mass function
         if ms is not None: 
@@ -250,7 +251,10 @@ class HaloModel(Cosmology):
         ks,ukouts = generic_profile_fft(rhofunc,cgs,rgs[...,None],self.zs,self.ks,xmax,nxs, fft_int=fft_int)
         self.uk_profiles[name] = ukouts.copy()
         #np.savetxt(f"/global/cfs/cdirs/m3058/asabyr/FRB_kSZ/data/uk_B16_20x_numeric_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]]))
-    
+        if self.save_fourier_prof==True:
+            save_dir=os.path.dirname(__file__).replace("/software/hmvec/hmvec", "/FRB_kSZ/data")
+            np.savetxt(f"{save_dir}/uk_B16_20x_numeric_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]])) 
+
     def add_battaglia_profile_redefine_x(self,name,family=None,param_override=None,
                               nxs=None,
                               xmax=None,ignore_existing=False, fft_int=True):
@@ -313,6 +317,9 @@ class HaloModel(Cosmology):
         cgs = rvirs/rgs
         ks,ukouts = generic_profile_fft(rhofunc,cgs,rgs[...,None],self.zs,self.ks,xmax,nxs, fft_int=fft_int)
         self.uk_profiles[name] = ukouts.copy()
+        if self.save_fourier_prof==True:
+            save_dir=os.path.dirname(__file__).replace("/software/hmvec/hmvec", "/FRB_kSZ/data")
+            np.savetxt(f"{save_dir}/uk_B16_redefine_numeric_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]])) 
  
     def add_custom_GNFW_rhoe_profile(self, name, GNFW_params,
                             nxs=None,xmax=None,ignore_existing=False, fft_int=True):
@@ -457,6 +464,9 @@ class HaloModel(Cosmology):
         
         #save for one mass and redshift
         #np.savetxt(f"/global/cfs/cdirs/m3058/asabyr/FRB_kSZ/data/uk_nfw_numi{numeric}_int{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]])) 
+        if self.save_fourier_prof==True:
+            save_dir=os.path.dirname(__file__).replace("/software/hmvec/hmvec", "/FRB_kSZ/data")
+            np.savetxt(f"{save_dir}/uk_nfw_numeric_{numeric}_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]])) 
         return self.ks,ukouts
 
     def add_hod(self,name,mthresh=None,ngal=None,corr="max",
