@@ -78,14 +78,18 @@ def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, ff
     else:
         assert rhos.ndim==3
     rhos = rhos + cmaxs[...,None]*0.
+    print(f"rhos shape:{rhos.shape}")
     theta = np.ones(rhos.shape)
     theta[np.abs(xs)>cmaxs[...,None]] = 0 # CHECK
+    
     # m
     integrand = theta * rhos * xs**2.
     mnorm = np.trapz(integrand,xs) # mass but off by norm same as rho is off by
     if not(do_mass_norm):
         mnorm *= 0
         mnorm +=1
+    print(f"mnorm shape: {mnorm.shape}")
+
     # u(kt)
     integrand = rhos*theta
     
@@ -97,28 +101,49 @@ def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, ff
     
     elif fft_int==True: #do fft via integration
         
+        print(f"xs shape:{xs.shape}")
+        print(f"rss shape:{rss.shape}")
+
         rs=xs*rss #(Nz,NM,Nx) shape
         
         mass_integrand = theta * rhos * rs**2. #(Nz,NM,Nx) shape
-
+        
+        print(f"rs shape:{rs.shape}")
+        print(f"rhos shape:{rhos.shape}")
+ 
         mnorm = np.trapz(mass_integrand,rs) #(Nz,NM) shape 
         
+        print(f"mnorm shape:{mnorm.shape}")
+
         if not(do_mass_norm):
             mnorm *= 0
             mnorm +=1
+        print(f"ks shape:{ks.shape}")
         
-        sin_term=np.sin(ks[None, None, :, None]*rs[:,:,None,:])/(ks[None, None, :, None]*rs[:,:,None,:]) #(Nz,NM,Nk,Nx) shape
+        #sin_term=np.sin(ks[None, None, :, None]*rs[:,:,None,:])/(ks[None, None, :, None]*rs[:,:,None,:]) #(Nz,NM,Nk,Nx) shape
         
-        integrand_fft=theta[:,:,None,:] * rhos[:,:,None,:] * rs[:,:,None,:]**2.*sin_term #(Nz,NM,Nk,Nx) shape
+        #print(f"sin term shape:{sin_term.shape}")
 
-        uk_not_norm=np.trapz(integrand_fft, rs[:,:,None,:])  #(Nz,NM,Nk)
-
+        #integrand_fft=theta[:,:,None,:] * rhos[:,:,None,:] * rs[:,:,None,:]**2.*sin_term #(Nz,NM,Nk,Nx) shape
+        #print(f"integrand fft shape:{integrand_fft.shape}")
+ 
+        #uk_not_norm=np.trapz(integrand_fft, rs[:,:,None,:])  #(Nz,NM,Nk)
+        #print(f"uk_not_norm: {uk_not_norm.shape}")
+        
+        uk_not_norm=np.zeros((len(zs),len(rs[0,:,0]),len(ks)))
+        for nk,k in enumerate(ks):
+            sin_term=np.sin(k*rs)/(k*rs)
+            uk_not_norm[:,:,nk]=np.trapz(mass_integrand*sin_term,rs)
+            
         uk = uk_not_norm/mnorm[...,None] #divide uk of shape (Nz,NM,Nk) by mnorm (Nz,NM,1), uk[i,j]/mnorm[i,j] essentially
-        
+        print(f"uk shape: {uk.shape}")
+ 
         ks_dim=np.broadcast_to(ks[None, None, :], (len(zs), len(uk_not_norm[1,:,1]),len(ks)))
         kouts=ks_dim/(1+zs[:,None, None])
-
+        print(f"ks_dim: {ks_dim.shape}")
+        print(f"kouts: {kouts.shape}")
         ukouts = _interp_loop(ks.size,uk.shape[0],uk.shape[1],kouts,uk,ks)
+        print(f"ukouts: {ukouts.shape}")
 
     return ks,ukouts
         
