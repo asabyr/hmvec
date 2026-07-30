@@ -253,7 +253,10 @@ class HaloModel(Cosmology):
         #np.savetxt(f"/global/cfs/cdirs/m3058/asabyr/FRB_kSZ/data/uk_B16_20x_numeric_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]]))
         if self.save_fourier_prof==True:
             save_dir=os.path.dirname(__file__).replace("/software/hmvec/hmvec", "/FRB_kSZ/data")
-            np.savetxt(f"{save_dir}/uk_B16_x{xmax}_numeric_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]])) 
+            save_dict={}
+            save_dict['ks']=self.ks
+            save_dict['ukouts']=ukouts 
+            np.save(f"{save_dir}/uk_B16_x{xmax}_numeric_int_{str(fft_int)}",save_dict) 
 
     def add_battaglia_profile_redefine_x(self,name,family=None,param_override=None,
                               nxs=None,
@@ -319,7 +322,10 @@ class HaloModel(Cosmology):
         self.uk_profiles[name] = ukouts.copy()
         if self.save_fourier_prof==True:
             save_dir=os.path.dirname(__file__).replace("/software/hmvec/hmvec", "/FRB_kSZ/data")
-            np.savetxt(f"{save_dir}/uk_B16_redefine_xmax{xmax}_cut_on_xmax_{cut_on_xmax}_numeric_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]])) 
+            save_dict={}
+            save_dict['ks']=self.ks
+            save_dict['ukouts']=ukouts
+            np.save(f"{save_dir}/uk_B16_redefine_xmax{xmax}_cut_on_xmax_{cut_on_xmax}_numeric_int_{str(fft_int)}", save_dict) 
  
     def add_custom_GNFW_rhoe_profile(self, name, GNFW_params,
                             nxs=None,xmax=None,ignore_existing=False, fft_int=True):
@@ -466,7 +472,10 @@ class HaloModel(Cosmology):
         #np.savetxt(f"/global/cfs/cdirs/m3058/asabyr/FRB_kSZ/data/uk_nfw_numi{numeric}_int{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]])) 
         if self.save_fourier_prof==True:
             save_dir=os.path.dirname(__file__).replace("/software/hmvec/hmvec", "/FRB_kSZ/data")
-            np.savetxt(f"{save_dir}/uk_nfw_numeric_{numeric}_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]])) 
+            save_dict={}
+            save_dict['ks']=self.ks
+            save_dict['ukouts']=ukouts
+            np.save(f"{save_dir}/uk_nfw_numeric_{numeric}_int_{str(fft_int)}", save_dict)
         return self.ks,ukouts
 
     def add_hod(self,name,mthresh=None,ngal=None,corr="max",
