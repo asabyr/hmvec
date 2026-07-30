@@ -53,7 +53,7 @@ def fft_integral(x,y,axis=-1):
 def analytic_fft_integral(ks): return np.sqrt(np.pi/2.)*np.exp(-ks**2./2.)*ks
 
 
-def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, fft_int=False):
+def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, fft_int=False, cut_on_xmax=False):
     """
     Generic profile FFTing
     rhofunc_x: function that accepts vector spanning linspace(0,xmax,nxs)
@@ -80,7 +80,9 @@ def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, ff
     rhos = rhos + cmaxs[...,None]*0.
     print(f"rhos shape:{rhos.shape}")
     theta = np.ones(rhos.shape)
-    theta[np.abs(xs)>cmaxs[...,None]] = 0 # CHECK
+    
+    if cut_on_xmax==False:
+        theta[np.abs(xs)>cmaxs[...,None]] = 0 # CHECK
     
     # m
     integrand = theta * rhos * xs**2.

@@ -253,11 +253,11 @@ class HaloModel(Cosmology):
         #np.savetxt(f"/global/cfs/cdirs/m3058/asabyr/FRB_kSZ/data/uk_B16_20x_numeric_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]]))
         if self.save_fourier_prof==True:
             save_dir=os.path.dirname(__file__).replace("/software/hmvec/hmvec", "/FRB_kSZ/data")
-            np.savetxt(f"{save_dir}/uk_B16_20x_numeric_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]])) 
+            np.savetxt(f"{save_dir}/uk_B16_x{xmax}_numeric_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]])) 
 
     def add_battaglia_profile_redefine_x(self,name,family=None,param_override=None,
                               nxs=None,
-                              xmax=None,ignore_existing=False, fft_int=True):
+                              xmax=None,ignore_existing=False, fft_int=True, cut_on_xmax=True):
         if not(ignore_existing): assert name not in self.uk_profiles.keys(), "Profile name already exists."
         assert name!='nfw', "Name nfw is reserved."
         if nxs is None: nxs = self.p['electron_density_profile_integral_numxs']
@@ -315,11 +315,11 @@ class HaloModel(Cosmology):
 
         rgs = r200critz
         cgs = rvirs/rgs
-        ks,ukouts = generic_profile_fft(rhofunc,cgs,rgs[...,None],self.zs,self.ks,xmax,nxs, fft_int=fft_int)
+        ks,ukouts = generic_profile_fft(rhofunc,cgs,rgs[...,None],self.zs,self.ks,xmax,nxs, fft_int=fft_int, cut_on_xmax=cut_on_xmax)
         self.uk_profiles[name] = ukouts.copy()
         if self.save_fourier_prof==True:
             save_dir=os.path.dirname(__file__).replace("/software/hmvec/hmvec", "/FRB_kSZ/data")
-            np.savetxt(f"{save_dir}/uk_B16_redefine_numeric_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]])) 
+            np.savetxt(f"{save_dir}/uk_B16_redefine_xmax{xmax}_cut_on_xmax_{cut_on_xmax}_numeric_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]])) 
  
     def add_custom_GNFW_rhoe_profile(self, name, GNFW_params,
                             nxs=None,xmax=None,ignore_existing=False, fft_int=True):
