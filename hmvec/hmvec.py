@@ -248,7 +248,7 @@ class HaloModel(Cosmology):
 
         rgs = r200critz/2.
         cgs = rvirs/rgs
-        ks,ukouts = generic_profile_fft(rhofunc,cgs,rgs[...,None],self.zs,self.ks,xmax,nxs, fft_int=fft_int)
+        ks,ukouts = generic_profile_fft(rhofunc,cgs,rgs[...,None],self.zs,self.ks,xmax,nxs, int_func=self.int_func, fft_int=fft_int)
         self.uk_profiles[name] = ukouts.copy()
         #np.savetxt(f"/global/cfs/cdirs/m3058/asabyr/FRB_kSZ/data/uk_B16_20x_numeric_int_{str(fft_int)}.txt",np.column_stack([self.ks,ukouts[0,100,:]]))
         if self.save_fourier_prof==True:
@@ -315,7 +315,7 @@ class HaloModel(Cosmology):
 
         rgs = r200critz
         cgs = rvirs/rgs
-        ks,ukouts = generic_profile_fft(rhofunc,cgs,rgs[...,None],self.zs,self.ks,xmax,nxs, fft_int=fft_int, cut_on_xmax=cut_on_xmax)
+        ks,ukouts = generic_profile_fft(rhofunc,cgs,rgs[...,None],self.zs,self.ks,xmax,nxs, int_func=self.int_func, fft_int=fft_int, cut_on_xmax=cut_on_xmax)
         self.uk_profiles[name] = ukouts.copy()
         if self.save_fourier_prof==True:
             save_dir=os.path.dirname(__file__).replace("/software/hmvec/hmvec", "/FRB_kSZ/data")
@@ -355,7 +355,7 @@ class HaloModel(Cosmology):
         rgs = r200critz
         cgs = rvirs/rgs
 
-        ks,ukouts = generic_profile_fft(rhofunc,cgs,rgs[...,None],self.zs,self.ks,xmax,nxs, fft_int=fft_int)
+        ks,ukouts = generic_profile_fft(rhofunc,cgs,rgs[...,None],self.zs,self.ks,xmax,nxs,int_func=self.int_func, fft_int=fft_int)
         self.uk_profiles[name] = ukouts.copy()
 
     def add_battaglia_pres_profile(self,name,family=None,param_override=None,
@@ -421,7 +421,7 @@ class HaloModel(Cosmology):
         cgs = rvirs/rgs
         sigmaT=constants.physical_constants['Thomson cross section'][0] # units m^2
         mElect=constants.physical_constants['electron mass'][0] / default_params['mSun']# units kg
-        ks,pkouts = generic_profile_fft(presFunc,cgs,rgs[...,None],self.zs,self.ks,xmax,nxs,do_mass_norm=False, fft_int=fft_int)
+        ks,pkouts = generic_profile_fft(presFunc,cgs,rgs[...,None],self.zs,self.ks,xmax,nxs,do_mass_norm=False, int_func=self.int_func, fft_int=fft_int)
         self.pk_profiles[name] = pkouts.copy()*4*np.pi*(sigmaT/(mElect*constants.c**2))*(r200critz**3*((1+self.zs)**2/self.h_of_z(self.zs))[...,None])[...,None]            
 
     def add_nfw_profile(self,name,numeric=False,
@@ -450,7 +450,7 @@ class HaloModel(Cosmology):
         rvirs = self.rvir(ms[None,:],self.zs[:,None])
         rss = (rvirs/cs)[...,None]
         if numeric: 
-            ks,ukouts = generic_profile_fft(lambda x: rho_nfw_x(x,rhoscale=1),cs,rss,self.zs,self.ks,xmax,nxs, fft_int=fft_int)
+            ks,ukouts = generic_profile_fft(lambda x: rho_nfw_x(x,rhoscale=1),cs,rss,self.zs,self.ks,xmax,nxs, int_func=self.int_func, fft_int=fft_int)
             self.uk_profiles[name] = ukouts.copy()
 
         else:

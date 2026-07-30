@@ -1,4 +1,5 @@
 import numpy as np
+import scipy
 #from numba import jit
 import sys
 """
@@ -53,7 +54,7 @@ def fft_integral(x,y,axis=-1):
 def analytic_fft_integral(ks): return np.sqrt(np.pi/2.)*np.exp(-ks**2./2.)*ks
 
 
-def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, fft_int=False, cut_on_xmax=False):
+def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, int_func=scipy.integrate.simpson, fft_int=False, cut_on_xmax=False):
     """
     Generic profile FFTing
     rhofunc_x: function that accepts vector spanning linspace(0,xmax,nxs)
@@ -113,7 +114,7 @@ def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, ff
         print(f"rs shape:{rs.shape}")
         print(f"rhos shape:{rhos.shape}")
  
-        mnorm = np.trapz(mass_integrand,rs) #(Nz,NM) shape 
+        mnorm = int_func(mass_integrand,rs) #(Nz,NM) shape 
         
         print(f"mnorm shape:{mnorm.shape}")
 
@@ -135,7 +136,7 @@ def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, ff
         uk_not_norm=np.zeros((len(zs),len(rs[0,:,0]),len(ks)))
         for nk,k in enumerate(ks):
             sin_term=np.sin(k*rs)/(k*rs)
-            uk_not_norm[:,:,nk]=np.trapz(mass_integrand*sin_term,rs)
+            uk_not_norm[:,:,nk]=int_func(mass_integrand*sin_term,rs)
             
         uk = uk_not_norm/mnorm[...,None] #divide uk of shape (Nz,NM,Nk) by mnorm (Nz,NM,1), uk[i,j]/mnorm[i,j] essentially
         print(f"uk shape: {uk.shape}")
