@@ -134,18 +134,21 @@ def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, in
         #print(f"uk_not_norm: {uk_not_norm.shape}")
         
         uk_not_norm=np.zeros((len(zs),len(rs[0,:,0]),len(ks)))
-        for nk,k in enumerate(ks):
-            sin_term=np.sin(k*rs)/(k*rs)
-            uk_not_norm[:,:,nk]=int_func(mass_integrand*sin_term,rs)
+        ks_phys=ks[None,:]*(1.0+zs[:, None]) #profs are in phys, Pks need comoving (Nz,Nk)
+
+        for nk in range(len(ks)):
+
+            kr=ks_phys[:,nk][:,None,None]*rs
+            sin_term=np.sin(kr)/kr
+            uk_not_norm[:,:,nk]=int_func(mass_integrand*sin_term, x=rs, axis=-1)
             
-        uk = uk_not_norm/mnorm[...,None] #divide uk of shape (Nz,NM,Nk) by mnorm (Nz,NM,1), uk[i,j]/mnorm[i,j] essentially
-        print(f"uk shape: {uk.shape}")
- 
-        ks_dim=np.broadcast_to(ks[None, None, :], (len(zs), len(uk_not_norm[1,:,1]),len(ks)))
-        kouts=ks_dim/(1+zs[:,None, None])
-        print(f"ks_dim: {ks_dim.shape}")
+        ukouts = uk_not_norm/mnorm[...,None] #divide uk of shape (Nz,NM,Nk) by mnorm (Nz,NM,1), uk[i,j]/mnorm[i,j] essentially
+        #print(f"uk shape: {uk.shape}")
+        print(f"ukouts shape: {ukouts.shape}")
+        kouts=np.broadcast_to(ks[None, None, :], (len(zs), len(uk_not_norm[1,:,1]),len(ks))) #make it (Nz,NM,Nk)
+        #print(f"ks_dim: {ks_dim.shape}")
         print(f"kouts: {kouts.shape}")
-        ukouts = _interp_loop(ks.size,uk.shape[0],uk.shape[1],kouts,uk,ks)
+        #ukouts = _interp_loop(ks.size,uk.shape[0],uk.shape[1],kouts,uk,ks)
         print(f"ukouts: {ukouts.shape}")
 
     return ks,ukouts
