@@ -79,7 +79,7 @@ def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, in
     else:
         assert rhos.ndim==3
     rhos = rhos + cmaxs[...,None]*0.
-    print(f"rhos shape:{rhos.shape}")
+#    print(f"rhos shape:{rhos.shape}")
     theta = np.ones(rhos.shape)
     
     if cut_on_xmax==False:
@@ -91,7 +91,7 @@ def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, in
     if not(do_mass_norm):
         mnorm *= 0
         mnorm +=1
-    print(f"mnorm shape: {mnorm.shape}")
+#    print(f"mnorm shape: {mnorm.shape}")
 
     # u(kt)
     integrand = rhos*theta
@@ -104,24 +104,24 @@ def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, in
     
     elif fft_int==True: #do fft via integration
         
-        print(f"xs shape:{xs.shape}")
-        print(f"rss shape:{rss.shape}")
+#        print(f"xs shape:{xs.shape}")
+#        print(f"rss shape:{rss.shape}")
 
         rs=xs*rss #(Nz,NM,Nx) shape
         
         mass_integrand = theta * rhos * rs**2. #(Nz,NM,Nx) shape
         
-        print(f"rs shape:{rs.shape}")
-        print(f"rhos shape:{rhos.shape}")
+#        print(f"rs shape:{rs.shape}")
+#        print(f"rhos shape:{rhos.shape}")
  
         mnorm = int_func(mass_integrand,rs) #(Nz,NM) shape 
         
-        print(f"mnorm shape:{mnorm.shape}")
+#        print(f"mnorm shape:{mnorm.shape}")
 
         if not(do_mass_norm):
             mnorm *= 0
             mnorm +=1
-        print(f"ks shape:{ks.shape}")
+#        print(f"ks shape:{ks.shape}")
         
         #sin_term=np.sin(ks[None, None, :, None]*rs[:,:,None,:])/(ks[None, None, :, None]*rs[:,:,None,:]) #(Nz,NM,Nk,Nx) shape
         
@@ -144,12 +144,12 @@ def generic_profile_fft(rhofunc_x,cmaxs,rss,zs,ks,xmax,nxs,do_mass_norm=True, in
             
         ukouts = uk_not_norm/mnorm[...,None] #divide uk of shape (Nz,NM,Nk) by mnorm (Nz,NM,1), uk[i,j]/mnorm[i,j] essentially
         #print(f"uk shape: {uk.shape}")
-        print(f"ukouts shape: {ukouts.shape}")
+#        print(f"ukouts shape: {ukouts.shape}")
         kouts=np.broadcast_to(ks[None, None, :], (len(zs), len(uk_not_norm[1,:,1]),len(ks))) #make it (Nz,NM,Nk)
         #print(f"ks_dim: {ks_dim.shape}")
-        print(f"kouts: {kouts.shape}")
+#        print(f"kouts: {kouts.shape}")
         #ukouts = _interp_loop(ks.size,uk.shape[0],uk.shape[1],kouts,uk,ks)
-        print(f"ukouts: {ukouts.shape}")
+#        print(f"ukouts: {ukouts.shape}")
 
     return ks,ukouts
         
